@@ -41,7 +41,7 @@ const SVGComponent = ({
         {...props}
       >
       <g clipPath="url(#clip0_archive_redesign)">
-        <rect width={1000} height={1000} rx={64} fill="#F7F7F9" />
+        <rect width={1000} height={1000} rx={64} fill="#f5f5f9" />
         <text
           x={58}
           y={100}
@@ -54,16 +54,20 @@ const SVGComponent = ({
         <text
           x={58}
           y={145}
-          fill="#757575"
+          fill="#5F5F63"
           fontSize={32}
           className="graphik"
         >
           Archive Redesign
         </text>
-        <g
-          className="group/button cursor-pointer"
-          onClick={() => window.open("https://noahwhite.xyz", "_blank")}
+        <a
+          href="https://noahwhite.xyz"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open Noah White"
+          className="group/button cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
         >
+          <circle cx={892} cy={103} r={64} fill="transparent" />
           <circle
             cx={892}
             cy={103}
@@ -80,13 +84,13 @@ const SVGComponent = ({
           />
           <path
             d="M879.083 115.917L904.917 90.0834M904.917 115.917V90.0834H879.083"
-            stroke="#9B9C9F"
+            stroke="#6E6E73"
             strokeWidth={5}
             strokeLinecap="round"
             strokeLinejoin="round"
             className="transition-colors duration-200 group-hover/button:stroke-[#000000]"
           />
-        </g>
+        </a>
         <line
           x1={58}
           y1={186.5}

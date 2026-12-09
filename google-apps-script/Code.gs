@@ -12,10 +12,8 @@ const HEADERS = [
   "Created",
   "Session ID",
   "Name",
-  "Topic",
-  "Phone",
+  "Message",
   "Email",
-  "Anything else",
   "Status",
   "Updated",
   "User agent",
@@ -28,16 +26,14 @@ function sendNewLeadEmail(values) {
   try {
     MailApp.sendEmail({
       to: NOTIFY_EMAIL,
-      subject: `New portfolio lead: ${values[2] || "unknown"}`,
+      subject: `New portfolio lead: ${values.name || "unknown"}`,
       body: [
-        `Name: ${values[2] || "-"}`,
-        `Topic: ${values[3] || "-"}`,
-        `Phone: ${values[4] || "-"}`,
-        `Email: ${values[5] || "-"}`,
-        `Anything else: ${values[6] || "-"}`,
-        `Status: ${values[7] || "-"}`,
-        `Session: ${values[1] || "-"}`,
-        `Created: ${values[0]}`,
+        `Name: ${values.name || "-"}`,
+        `Message: ${values.message || "-"}`,
+        `Email: ${values.email || "-"}`,
+        `Status: ${values.status || "-"}`,
+        `Session: ${values.sessionId || "-"}`,
+        `Created: ${values.created}`,
       ].join("\n"),
     });
   } catch (error) {
@@ -61,26 +57,33 @@ function doPost(e) {
     ensureHeaders(sheet);
 
     const now = new Date();
-    const sessionId = clean(data.sessionId);
-    const rowValues = [
-      now,
-      sessionId,
-      clean(data.name),
-      clean(data.topic),
-      clean(data.phone),
-      clean(data.email),
-      clean(data.notes),
-      data.complete === true ? "Complete" : "In progress",
-      now,
-      clean(data.userAgent),
-    ];
+    const values = {
+      created: now,
+      sessionId: clean(data.sessionId),
+      name: clean(data.name),
+      // `topic` keeps old cached clients working during the field rename.
+      message: clean(data.message || data.topic),
+      email: clean(data.email),
+      status: data.complete === true ? "Complete" : "In progress",
+      updated: now,
+      userAgent: clean(data.userAgent),
+    };
 
-    const row = findRow(sheet, sessionId);
+    const { headers, index } = readHeaders(sheet);
+    const rowValues = toRow(headers, values);
+    const row = findRow(sheet, values.sessionId);
+
     if (row === -1) {
       sheet.appendRow(rowValues);
-      sendNewLeadEmail(rowValues);
+      sendNewLeadEmail(values);
     } else {
-      rowValues[0] = sheet.getRange(row, 1).getValue() || now;
+      const createdIndex = index.get("created");
+      if (createdIndex !== undefined) {
+        const existing = sheet
+          .getRange(row, 1, 1, headers.length)
+          .getValues()[0];
+        rowValues[createdIndex] = existing[createdIndex] || now;
+      }
       sheet.getRange(row, 1, 1, rowValues.length).setValues([rowValues]);
     }
 
@@ -113,6 +116,40 @@ function ensureHeaders(sheet) {
     .getRange(1, 1, 1, HEADERS.length)
     .setFontWeight("bold")
     .setBackground("#f3f3f3");
+}
+
+/**
+ * Reads the header row so existing sheets keep working after the field
+ * reduction. Old sheets keep their Phone / Anything else columns; new writes
+ * simply leave those two blank instead of shifting every value.
+ */
+function readHeaders(sheet) {
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const index = new Map();
+  headers.forEach((header, i) => {
+    index.set(String(header).trim().toLowerCase(), i);
+  });
+  return { headers, index };
+}
+
+function toRow(headers, values) {
+  const fields = {
+    created: values.created,
+    "session id": values.sessionId,
+    name: values.name,
+    message: values.message,
+    // Existing sheets still call this column Topic.
+    topic: values.message,
+    email: values.email,
+    status: values.status,
+    updated: values.updated,
+    "user agent": values.userAgent,
+  };
+
+  return headers.map((header) => {
+    const field = fields[String(header).trim().toLowerCase()];
+    return field === undefined ? "" : field;
+  });
 }
 
 function findRow(sheet, sessionId) {

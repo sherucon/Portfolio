@@ -2,10 +2,8 @@ import { NextResponse } from "next/server";
 
 const LIMITS = {
   name: 120,
-  topic: 500,
-  phone: 40,
+  message: 500,
   email: 200,
-  notes: 1000,
 } as const;
 
 type Field = keyof typeof LIMITS;
@@ -68,7 +66,13 @@ export async function POST(request: Request) {
   const fields = Object.fromEntries(
     (Object.keys(LIMITS) as Field[]).map((field) => [
       field,
-      readString(record[field], LIMITS[field]),
+      readString(
+        // `topic` keeps old cached clients working during the field rename.
+        field === "message"
+          ? (record.message ?? record.topic)
+          : record[field],
+        LIMITS[field],
+      ),
     ]),
   ) as Record<Field, string>;
 

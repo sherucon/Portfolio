@@ -29,6 +29,9 @@ export const metadata: Metadata = {
       "Portfolio of Shreyansh Singh, a software engineer and designer.",
     type: "website",
   },
+  verification: {
+    google: "s-kj96OSaf-EJMhs8h-9gkfNVek6xQMXphSptcryuF0",
+  },
 };
 
 export default function RootLayout({

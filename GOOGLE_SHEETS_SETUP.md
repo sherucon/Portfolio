@@ -54,20 +54,21 @@ The script writes these columns in order:
 - Created
 - Session ID
 - Name
-- Topic
-- Phone
+- Message
 - Email
-- Anything else
 - Status
 - Updated
 - User agent
+
+If your sheet already has the old Phone and Anything else columns, leave them in place.
+The script reads the header row and leaves those two columns blank instead of shifting the values that follow them.
 
 Rows are matched by Session ID, so each visitor keeps one row while their answers are filled in.
 Closing the page mid-conversation leaves that visitor's row marked "In progress".
 
 ## Troubleshooting
 
-If the composer ends with "couldn't send, email me", check the logs for the function:
+If the chat shows "Not Delivered. Try again", check the logs for the function:
 
 - Locally, the terminal running `npm run dev`.
 - On Vercel, the project's Logs page (Functions tab).

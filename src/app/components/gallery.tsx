@@ -144,9 +144,6 @@ export default function Gallery() {
     <div
       ref={hostRef}
       className="group relative w-full h-full overflow-hidden"
-      onClick={() => {
-        next();
-      }}
     >
       {/* Slot A */}
       <img
@@ -188,22 +185,30 @@ export default function Gallery() {
         className="absolute inset-0"
         style={{ zIndex: 2, pointerEvents: "none" }}
       >
+        <button
+          type="button"
+          onClick={next}
+          aria-label="Show next photo"
+          className="absolute inset-0 pointer-events-auto cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-white focus-visible:-outline-offset-2 focus-visible:shadow-[inset_0_0_0_4px_rgba(0,0,0,0.55)]"
+        />
+
+        <p className="sr-only" aria-live="polite">
+          {category} photo {index + 1} of {IMAGES[category].length}
+        </p>
+
         {/* Apple Photos badge — top-right */}
-        <div
-          className="absolute top-3 right-3"
-          style={{ width: 64, height: 64, pointerEvents: "auto" }}
-          onClick={(e) => {
-            e.stopPropagation();
-            window.open(
-              "https://www.icloud.com/sharedalbum/#B2UJtdOXm1kR8YV",
-              "_blank",
-            );
-          }}
+        <a
+          href="https://www.icloud.com/sharedalbum/#B2UJtdOXm1kR8YV"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open the shared photo album in iCloud"
+          className="absolute top-3 right-3 size-16 pointer-events-auto"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             xmlSpace="preserve"
             viewBox="0 0 100 100"
+            className="h-full w-full"
           >
             <path
               d="M63.6 5c9 0 13.6 0 18.4 1.5 5.3 1.9 9.5 6.1 11.4 11.4C95 22.8 95 27.3 95 36.4v27.2c0 9 0 13.6-1.5 18.4-1.9 5.3-6.1 9.5-11.4 11.4C77.2 95 72.7 95 63.6 95H36.4c-9 0-13.6 0-18.4-1.5-5.3-2-9.5-6.2-11.5-11.5C5 77.2 5 72.7 5 63.6V36.4c0-9 0-13.6 1.5-18.4 2-5.3 6.2-9.5 11.5-11.5C22.8 5 27.3 5 36.4 5h27.2z"
@@ -338,10 +343,10 @@ export default function Gallery() {
               fill="#561E5D"
             />
           </svg>
-        </div>
+        </a>
 
         {/* Bottom gradient + navbar */}
-        <div className="absolute bottom-0 left-0 right-0 flex flex-col items-center gap-2 pb-4 pt-12 bg-gradient-to-t from-black/00 to-transparent translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out">
+        <div className="absolute bottom-0 left-0 right-0 flex flex-col items-center gap-2 pb-4 pt-12 bg-gradient-to-t from-black/20 via-black/5 to-transparent translate-y-full group-hover:translate-y-0 [@media(hover:none)]:translate-y-0 transition-transform duration-300 ease-out">
           <div style={{ pointerEvents: "auto" }}>
             <GalleryNavBar active={category} onSelect={handleCategory} />
           </div>

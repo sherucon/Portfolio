@@ -350,7 +350,7 @@ export default function PotenadAnim() {
       ref={hostRef}
       className="relative w-full h-full overflow-hidden"
       style={{
-        background: "#f7f7f9",
+        background: "#f5f5f9",
       }}
     >
       {/* Subtle background grid lines matching Figma */}

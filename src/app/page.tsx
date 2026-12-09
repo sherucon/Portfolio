@@ -10,7 +10,7 @@ export default function Page() {
         <Home />
       </section>
       <section id="work" className="scroll-mt-10 md:scroll-mt-[120px]">
-        <Work stacked />
+        <Work stacked featured />
       </section>
       <section id="about" className="scroll-mt-10 md:scroll-mt-[120px]">
         <About stacked />

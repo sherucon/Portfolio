@@ -5,13 +5,14 @@ import GithubIcon from "./github-icon";
 import Link from "next/link";
 import LinkedinIcon from "./linkedin-icon";
 import Gallery from "./gallery";
-
-import GhStreak from "./gh-streak";
+import { CONTACT_EMAIL } from "./contact";
+import ContactChat from "./contact-chat";
 import MediumRSS from "./medium-rss";
-import LosIll from "./losilluminados";
 import MusicPlayer from "./music-player";
 
 export default function About({ stacked = false }: { stacked?: boolean }) {
+  const Heading = stacked ? "h2" : "h1";
+
   return (
     <div className="mx-5 my-0 md:mx-8 lg:mx-16 xl:mx-50">
       <link rel="preconnect" href="https://portfolio.sherucon.me" />
@@ -19,47 +20,15 @@ export default function About({ stacked = false }: { stacked?: boolean }) {
       <link rel="preconnect" href="https://is1-ssl.mzstatic.com" />
       {!stacked && <Spacer />}
 
-      <div
-        className={
-          stacked ? "hidden" : "flex items-center justify-end mb-1"
-        }
-      >
-        <svg
-          className="w-4 mr-1"
-          xmlns="http://www.w3.org/2000/svg"
-          xmlSpace="preserve"
-          fill="#000000"
-          viewBox="0 0 24 24"
-          id="cursor-up-left"
-          data-name="Flat Color"
-          scale="0.1"
-        >
-          <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
-          <g
-            id="SVGRepo_tracerCarrier"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          ></g>
-          <g id="SVGRepo_iconCarrier">
-            <path
-              id="primary"
-              d="M20.8,9.4,4.87,2.18A2,2,0,0,0,2.18,4.87h0L9.4,20.8A2,2,0,0,0,11.27,22h.25a2.26,2.26,0,0,0,2-1.8l1.13-5.58,5.58-1.13a2.26,2.26,0,0,0,1.8-2A2,2,0,0,0,20.8,9.4Z"
-              fill="#a1a1a1"
-            ></path>
-          </g>
-        </svg>
-        <p className="text-sm pr-5 text-[#a1a1a1]">Click around...</p>
-      </div>
-
       {/* Outer 2-column layout: left card | right nested grid — fully independent */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
         {/* Left card — grows freely with text, never affects right grid rows */}
-        <div className="bg-[#f7f7f9] p-5 rounded-3xl text-[#747474]">
-          <h1 className="text-3xl graphik-medium text-black ">
+        <div className="bg-[#f5f5f9] p-5 rounded-3xl text-[#5F5F63]">
+          <Heading className="text-3xl graphik-medium text-black">
             What I&apos;m about.
-          </h1>
+          </Heading>
           <br />
-          <hr className="border-1 rounded-xl border-[#e8e8ea]"></hr>
+          <hr className="border-t border-[#e8e8ea]" />
           <br />
 
           <p className="text-lg">
@@ -133,7 +102,7 @@ export default function About({ stacked = false }: { stacked?: boolean }) {
             <Link
               href="https://github.com/sherucon"
               target="_blank"
-              className="text-[#747474] hover:text-black transition-colors duration-200"
+              className="text-[#5F5F63] hover:text-black transition-colors duration-200"
               aria-label="GitHub"
             >
               <GithubIcon />
@@ -141,24 +110,24 @@ export default function About({ stacked = false }: { stacked?: boolean }) {
             <Link
               href="https://x.com/sherucon"
               target="_blank"
-              className="text-[#747474] hover:text-black transition-colors duration-200"
+              className="text-[#5F5F63] hover:text-black transition-colors duration-200"
               aria-label="X"
             >
               <XIcon />
             </Link>
             <Link
-              href="mailto:sh3rucon@gmail.com"
+              href={`mailto:${CONTACT_EMAIL}`}
               target="_blank"
-              className="text-[#747474] hover:text-black transition-colors duration-200"
-              aria-label="Mail"
+              className="text-[#5F5F63] hover:text-black transition-colors duration-200"
+              aria-label="Email"
             >
               <MailIcon />
             </Link>
             <Link
               href="https://www.linkedin.com/in/sherucon/"
               target="_blank"
-              className="text-[#747474] hover:text-black transition-colors duration-200"
-              aria-label="GitHub"
+              className="text-[#5F5F63] hover:text-black transition-colors duration-200"
+              aria-label="LinkedIn"
             >
               <LinkedinIcon />
             </Link>
@@ -168,20 +137,17 @@ export default function About({ stacked = false }: { stacked?: boolean }) {
 
         {/* Right panel — its own independent 2-column grid, so squares stay squares */}
         <div className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-4">
-          <div className="aspect-square bg-[#f7f7f9] rounded-3xl overflow-hidden">
+          <div className="aspect-square bg-[#f5f5f9] rounded-3xl overflow-hidden">
             <Gallery />
           </div>
 
-          <div className="aspect-square bg-[#f7f7f9] rounded-3xl overflow-hidden">
-            <LosIll />
-          </div>
-
-          <div className="aspect-square bg-[#f7f7f9] rounded-3xl overflow-hidden">
-            <GhStreak />
-          </div>
-
-          <div className="aspect-square bg-[#f7f7f9] rounded-3xl overflow-hidden">
+          <div className="aspect-square bg-[#f5f5f9] rounded-3xl overflow-hidden">
             <MediumRSS />
+          </div>
+
+          {/* Contact chat — landscape, spans both columns */}
+          <div className="col-span-2 h-[340px] md:h-[300px]">
+            <ContactChat layout="wide" />
           </div>
 
           {/* Music player — spans both columns of the right panel */}

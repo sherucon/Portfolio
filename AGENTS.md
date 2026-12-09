@@ -104,27 +104,27 @@ Use these values instead of inventing new ones when they match the design.
 | Role | Value | Used in |
 | --- | --- | --- |
 | Page background | `#ffffff` | `body`, sections |
-| Card surface | `#f7f7f9` | Work cards, about cards, gallery tiles |
+| Card surface | `#f5f5f9` | Work cards, about cards, gallery tiles |
 | Primary text | `#111`, `#171717`, `black` | Headings, names, strong copy |
 | Secondary text | `#454545` | Home intro |
-| Muted text | `#747474` | About body, icon links |
-| Faint text | `#a1a1a1` | "Click around..." hint |
+| Muted text | `#5f5f63` | About body, card subtitles, icon links |
+| Metadata | `#6e6e73` | Delivered labels, article metadata, hint copy |
 | Hairline | `#e8e8ea`, `#e0e0e2` | Rules, separators |
 | Music panel | `#f8f8fa` | Now-playing background |
 | Music list | `#ececee` to `#f3f3f4` | List gradient |
 | Placeholder | `#ececee` | Artwork fallback |
 | iMessage blue | `#0070e8` | Home contact bubble |
+| iMessage red | `#d70015` | "Not Delivered" label |
 | Zoop blue | `#0079fd` | Zoop card |
 | Green | `#7ec67e` | Paranoyar card |
 | Yellow | `#ffea00` | Paranoyar card |
 | Red | `#ff0000` | Zoop and BrewLSD details |
-| Dark widget | `#0a1628`, `#0d1117` | GitHub streak fallback |
 
 Rules:
 
 - If a Figma color is within a few units of an existing value, use the existing value.
 - If a new color appears more than twice, add it as a CSS custom property in `:root` and expose it through `@theme inline`.
-- If a color is used once, use a Tailwind arbitrary value such as `bg-[#f7f7f9]`.
+- If a color is used once, use a Tailwind arbitrary value such as `bg-[#f5f5f9]`.
 - Do not create a `tailwind.config.js` or `tailwind.config.ts`.
 - Do not add a design token toolchain without explicit approval.
 
@@ -216,29 +216,29 @@ src/
       about.tsx
       home.tsx
       work.tsx
+      work-grid.tsx
       navbar.tsx
       spacer.tsx
       music-player.tsx
       gallery.tsx
       gallery-navbar.tsx
-      losilluminados.tsx
-      gh-streak.tsx
-      gh-streak-widget.tsx
       medium-rss.tsx
+      contact-chat.tsx
+      contact.ts
       docsearch.tsx
       svg.ts
+      svg-card-frame.tsx
       paranoyar-card.tsx
       verity-card.tsx
       zoop-card.tsx
       potenad-card.tsx
       potenad-anim.tsx
       brewlsd-card.tsx
+      archive-redesign-card.tsx
       github-icon.tsx
       x-icon.tsx
       mail-icon.tsx
       linkedin-icon.tsx
-  types/
-    github-calendar.d.ts
 ```
 
 Rules:
@@ -256,20 +256,21 @@ Rules:
 | --- | --- | --- |
 | `layout.tsx` | Fonts, metadata, navbar, analytics | Server |
 | `page.tsx` | Single-page composition | Server |
-| `home.tsx` | Hero, identity card, iMessage contact card | Client |
-| `work.tsx` | Work grid and section wrapper | Server |
+| `home.tsx` | Hero, identity card, email link | Server |
+| `work.tsx` | Selected/all work heading and card data | Server |
+| `work-grid.tsx` | 4-card grid with inline more/hide reveal and glass controls | Client |
 | `about.tsx` | About copy and widget grid | Server |
 | `navbar.tsx` | Floating glass tab bar | Client |
 | `spacer.tsx` | Shared vertical rhythm | Server |
 | `medium-rss.tsx` | Medium RSS fetch and article list | Async server |
-| `gh-streak.tsx` | GitHub GraphQL fetch and streak color selection | Async server |
-| `gh-streak-widget.tsx` | Streak visualization | Client |
+| `contact-chat.tsx` | iMessage-style contact flow and lead capture | Client |
+| `contact.ts` | Shared contact email constant | Server-compatible |
 | `gallery.tsx` | Photo carousel with crossfade and categories | Client |
 | `gallery-navbar.tsx` | Category pills | Client |
-| `losilluminados.tsx` | React Three Fiber glass model | Client |
 | `music-player.tsx` | Native audio preview player | Client |
 | `docsearch.tsx` | Typing animation inside Verity card | Client via parent |
-| `*-card.tsx` | Five Figma-exported work cards | Client |
+| `svg-card-frame.tsx` | Scales 1000x1000 cards without WebKit foreignObject drift | Client |
+| `*-card.tsx` | Six work cards | Client |
 | `*-icon.tsx` | Social icons | Server-compatible |
 
 ### 3.3 Section and variant pattern
@@ -311,7 +312,7 @@ Add `"use client"` only when the component needs:
 
 Current client components:
 
-`brewlsd-card.tsx`, `gallery.tsx`, `gh-streak-widget.tsx`, `home.tsx`, `losilluminados.tsx`, `music-player.tsx`, `navbar.tsx`, `paranoyar-card.tsx`, `particle-grid.tsx`, `potenad-anim.tsx`, `potenad-card.tsx`, `verity-card.tsx`, `zoop-card.tsx`.
+`archive-redesign-card.tsx`, `brewlsd-card.tsx`, `contact-chat.tsx`, `gallery.tsx`, `gallery-navbar.tsx`, `music-player.tsx`, `navbar.tsx`, `paranoyar-card.tsx`, `particle-grid.tsx`, `potenad-anim.tsx`, `potenad-card.tsx`, `svg-card-frame.tsx`, `verity-card.tsx`, `work-grid.tsx`, `zoop-card.tsx`.
 
 Data fetching pattern:
 
@@ -335,7 +336,8 @@ Rules:
 - Pass only serializable props across the boundary.
 - Provide an error or empty state for every fetch.
 
-`gh-streak.tsx` reads `process.env.GITHUB_TOKEN` and renders a fallback when the token is missing.
+`src/app/api/lead/route.ts` reads `GOOGLE_SHEETS_WEBHOOK_URL` and `GOOGLE_SHEETS_WEBHOOK_SECRET` and forwards each chat step to `google-apps-script/Code.gs`.
+The chat saves a partial lead after every answered step and marks the row complete after the email.
 Follow that pattern for new secrets.
 
 ### 3.5 Documentation and tests
@@ -361,6 +363,12 @@ Examples:
 - `src/app/components/zoop-card.tsx`
 - `src/app/components/potenad-card.tsx`
 - `src/app/components/brewlsd-card.tsx`
+- `src/app/components/archive-redesign-card.tsx`
+
+`work.tsx` supplies the cards to `work-grid.tsx`: four under "Selected Works" on the homepage, all six under "All Works" on `/work`.
+On the homepage, "Show more work" reveals the last two inline and a fixed glass "Hide more work" control closes them again; `/work` renders all six without the controls.
+The show/hide buttons use the same `backdrop-blur(14px) saturate(1.2)` glass as the music player's "Go to Playlist" pill.
+Every card CTA is a real link or button with an `aria-label`, a focus ring, and a 128-unit invisible hit circle so the target clears 44px on mobile.
 
 Anatomy:
 
@@ -385,7 +393,7 @@ const SVGComponent = ({
       {...props}
     >
       <g clipPath="url(#clip0_2001_2)">
-        <rect width={1000} height={1000} rx={64} fill="#F7F7F9" />
+        <rect width={1000} height={1000} rx={64} fill="#f5f5f9" />
         {/* text as outlined paths */}
         {/* decorative artwork */}
         {/* interactive header button */}
@@ -400,14 +408,14 @@ export default SVGComponent;
 Card conventions:
 
 - Canvas is always `1000x1000`.
-- Background is `#F7F7F9` with `rx={64}`.
-- The outer wrapper in `work.tsx` is `aspect-square rounded-4xl overflow-hidden`.
+- Background is `#f5f5f9` with `rx={64}`.
+- The outer wrapper in `work-grid.tsx` is `aspect-square rounded-4xl overflow-hidden`.
 - The component accepts `className` and spreads SVG props.
 - The root class includes `group/card` so children can use `group-hover/card:*`.
-- Text is converted to paths by Figma and rendered as `<path>`.
+- Text is converted to paths by Figma and rendered as `<path>`, except where a card intentionally uses SVG `<text>` (archive card).
 - Raster screenshots are embedded through `<pattern>` and `<image xlinkHref="https://portfolio.sherucon.me/...">`.
 - Header title, subtitle, and divider sit at the top of the canvas.
-- The circular arrow button is a `<g className="group/button cursor-pointer">` with an `onClick` that opens the project URL.
+- The circular arrow CTA is a real `<a>` (or a keyboard-operable `<button>` for Potenad's link popover) with an `aria-label`, a focus ring, and a 128-unit transparent hit circle. Never use a bare `<g onClick>`.
 - Hover states use Tailwind classes directly on SVG elements, for example `group-hover/button:fill-[#ffffff]` and `group-hover/card:-translate-x-[38px]`.
 - Overlays that need HTML use `<foreignObject>`, as in `verity-card.tsx` embedding `DocSearch`.
 - All `id` values must be unique across the page.
@@ -420,9 +428,9 @@ Rules for a new work card:
 3. Add `"use client"` if it has interactions.
 4. Keep `group/card`, `className` merging, and prop spreading.
 5. Replace local image references with the hosted asset URL.
-6. Wire the top-right button to the project URL.
-7. Add the card to the grid in `src/app/components/work.tsx` with the same wrapper classes.
-8. Verify hover, click, and clipping at desktop and mobile widths.
+6. Wire the top-right CTA to the project URL with a real link and an accessible label.
+7. Add the card to the `WORK` array in `src/app/components/work.tsx` with a descriptive label.
+8. Verify hover, click, focus, and clipping at desktop and mobile widths.
 
 Do not rebuild a work card from divs and CSS.
 The card is a design artifact and should remain a single SVG.
@@ -688,8 +696,9 @@ xlinkHref="https://portfolio.sherucon.me/work-cards/verity/doc1.webp"
 │   │   ├── about/page.tsx
 │   │   ├── work/page.tsx
 │   │   ├── contact/page.tsx
+│   │   ├── api/lead/route.ts
 │   │   └── components/
-│   └── types/
+├── google-apps-script/Code.gs
 ├── next.config.ts
 ├── postcss.config.mjs
 ├── wrangler.jsonc
@@ -701,15 +710,15 @@ Patterns:
 - Page files compose section components.
 - Section components own their own wrapper and internal grid.
 - Work cards and about widgets are independent and must not influence each other's row heights.
-- The about right panel is its own grid so square tiles stay square.
+- The about right panel is its own grid so square tiles stay square; the contact chat spans both columns as a landscape card, and the music player spans both columns below it.
 - The single page imports the same sections with `stacked` so spacing differs, not content.
 
 Data flow:
 
 - Static content is hard-coded in components.
-- Medium articles and GitHub streak are fetched on the server with revalidation.
+- Medium articles are fetched on the server with revalidation.
 - Music previews are fetched by the browser from iTunes.
-- No API routes exist.
+- The contact chat posts each step to `/api/lead`, which forwards it to a Google Apps Script webhook.
 - No global store exists.
 
 ---
@@ -740,7 +749,7 @@ Rules:
 - Map colors to Section 2.
 - Map fonts to SF Pro Display classes.
 - Map spacing to the existing scale, using arbitrary values only when needed.
-- Reuse `Spacer`, `rounded-3xl`, `rounded-4xl`, `#f7f7f9`, and the page gutter classes.
+- Reuse `Spacer`, `rounded-3xl`, `rounded-4xl`, `#f5f5f9`, and the page gutter classes.
 - Keep text selectable and real, except inside work cards.
 - Preserve semantic elements: headings, paragraphs, links, buttons, lists.
 - Add `aria-label` to icon-only controls.
@@ -753,8 +762,8 @@ Mapping examples:
 | Figma | Code |
 | --- | --- |
 | Frame 640x410 with side-by-side panels | Flex container plus `@container` at 440px |
-| Card fill `#F7F7F9`, radius 24 | `bg-[#f7f7f9] rounded-3xl` |
-| Card fill `#F7F7F9`, radius 32 | `bg-[#f7f7f9] rounded-4xl` |
+| Card fill `#f5f5f9`, radius 24 | `bg-[#f5f5f9] rounded-3xl` |
+| Card fill `#f5f5f9`, radius 32 | `bg-[#f5f5f9] rounded-4xl` |
 | SF Pro Display Medium 16 | `text-base graphik-medium` |
 | SF Pro Display Semibold 12 | `text-xs font-semibold` (resolves to Bold 700) |
 | 20px page gutter on mobile | `mx-5` |
@@ -866,23 +875,22 @@ A Figma implementation is done when:
   Do not treat it as documentation, and do not fix it as part of an unrelated task.
 - `@media (prefers-color-scheme: dark)` in `globals.css` sets the background back to white.
   The site is effectively light-only.
-- The icon class `color-[#747474]` is not a valid Tailwind utility.
-  Icon color comes from the parent `text-*` class.
 - `.graphik-semibold` is weight 500, not 600.
 - Inline SVG `id` collisions break clipping and gradients.
   Keep Figma suffixes or prefix ids per component.
-- Work card text is outlined.
-  Do not try to make it selectable.
+- Most work card text is outlined; the archive card uses SVG `<text>`.
+  Do not try to make the outlined titles selectable.
 - `next/image` is not used.
   Lint warns about `<img>`, but that is the established pattern.
-- The GitHub streak widget needs `GITHUB_TOKEN`.
-  Without it, a fallback panel renders.
+- The contact chat writes each step to a Google Sheet through `google-apps-script/Code.gs`.
+  Redeploy the Apps Script after editing it.
+  The API and the script both accept `topic` as an alias for `message`, so cached clients keep working during the rename.
 - Music preview URLs come from iTunes and can expire or change.
   Keep the artwork and playback fallbacks.
-- `gsap`, `motion`, and `leva` are installed but unused.
+- `gsap`, `motion`, `leva`, and `github-calendar` are installed but unused.
   Do not extend them without a reason.
 - `src/app/components/particle-grid.tsx` exists but is not imported by any route.
-- There are pre-existing lint warnings in `gallery.tsx`, `home.tsx`, `medium-rss.tsx`, `spacer.tsx`, and `svg.ts`.
+- There are pre-existing lint warnings in `contact-chat.tsx`, `gallery.tsx`, `medium-rss.tsx`, `spacer.tsx`, and `svg.ts`.
   Do not treat them as regressions.
 - The navbar uses a custom liquid-glass treatment built from layered Tailwind shadows and rings.
   Reuse that pattern for floating controls instead of inventing a new glass style.
