@@ -23,17 +23,19 @@ const HEADERS = [
 const NOTIFY_EMAIL = "singhshreyansh288@gmail.com";
 
 function sendNewLeadEmail(values) {
+  const lead = values || {};
+
   try {
     MailApp.sendEmail({
       to: NOTIFY_EMAIL,
-      subject: `New portfolio lead: ${values.name || "unknown"}`,
+      subject: `New portfolio lead: ${lead.name || "unknown"}`,
       body: [
-        `Name: ${values.name || "-"}`,
-        `Message: ${values.message || "-"}`,
-        `Email: ${values.email || "-"}`,
-        `Status: ${values.status || "-"}`,
-        `Session: ${values.sessionId || "-"}`,
-        `Created: ${values.created}`,
+        `Name: ${lead.name || "-"}`,
+        `Message: ${lead.message || "-"}`,
+        `Email: ${lead.email || "-"}`,
+        `Status: ${lead.status || "-"}`,
+        `Session: ${lead.sessionId || "-"}`,
+        `Created: ${lead.created || new Date()}`,
       ].join("\n"),
     });
   } catch (error) {
@@ -89,6 +91,7 @@ function doPost(e) {
 
     return json({ ok: true });
   } catch (error) {
+    console.error("Lead write failed", error);
     return json({ ok: false, error: String(error) });
   } finally {
     lock.releaseLock();

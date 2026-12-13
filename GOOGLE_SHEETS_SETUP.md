@@ -78,14 +78,32 @@ The messages mean:
 - `503 Google Sheets is not configured` means the environment variables were not loaded.
   Locally, both values must be in `.env.local` and the dev server must be restarted after editing it.
   On Vercel, both values must be in the project environment variables, and the project must be redeployed after adding them.
-- `502 Sheet rejected the entry` means the webhook was reached but returned `{"ok":false}`.
+- A `502` whose `error` matches the webhook response (for example `unauthorized`) means the webhook was reached but returned `{"ok":false}`.
+  The `error` field is the Apps Script error; the same value is logged in the Apps Script Executions log.
   The usual cause is that `GOOGLE_SHEETS_WEBHOOK_SECRET` does not match `SHARED_SECRET` in the deployed Apps Script.
   Edit the deployed Apps Script, not only the copy in this repo.
+  If the error is `Set SPREADSHEET_ID when the script is not bound to a sheet`, the Apps Script is not bound to the Sheet; either create it from Extensions > Apps Script inside the Sheet or set `SPREADSHEET_ID`.
+  If the response is the generic `Sheet rejected the entry`, the webhook returned no JSON error; check the response status in the server log.
 - `502 Could not reach Google Sheets` means the deployment URL is wrong or the deployment is not public.
   Redeploy as a Web app with access set to "Anyone" and use the URL ending in `/exec`.
 - No notification email arrives: open the Apps Script editor and check Executions.
   The first `MailApp` call needs Gmail authorization.
-  Add a temporary function that calls `sendNewLeadEmail([...])` with dummy values, run it, and accept the prompt.
+  Add a temporary function that passes a lead object, run it, and accept the prompt:
+
+  ```js
+  function testNewLeadEmail() {
+    sendNewLeadEmail({
+      name: "Test lead",
+      message: "Test message",
+      email: "test@example.com",
+      status: "Test",
+      sessionId: "test-session",
+      created: new Date(),
+    });
+  }
+  ```
+
+  Running `sendNewLeadEmail` from the editor with no arguments is a no-op test that sends an "unknown" lead, so use the function above when checking permissions.
   If no prompt appears, run `ScriptApp.invalidateAuth()` once, then run the test function again.
   If it still fails, check `appsscript.json` for an explicit `oauthScopes` array and add `https://www.googleapis.com/auth/script.send_mail`.
   Also confirm the deployment points at the version that contains the email code.

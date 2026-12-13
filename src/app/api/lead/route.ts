@@ -102,8 +102,10 @@ export async function POST(request: Request) {
     const result = await response.json().catch(() => null);
     if (!response.ok || result?.ok !== true) {
       console.error("Sheet webhook rejected the entry", response.status, result);
+      const detail =
+        result && typeof result.error === "string" ? result.error : null;
       return NextResponse.json(
-        { ok: false, error: "Sheet rejected the entry" },
+        { ok: false, error: detail || "Sheet rejected the entry" },
         { status: 502 },
       );
     }
