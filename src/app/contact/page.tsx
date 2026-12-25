@@ -1,10 +1,5 @@
-import Spacer from "../components/spacer";
+import { permanentRedirect } from "next/navigation";
 
 export default function Contact() {
-  return (
-    <>
-      <Spacer />
-      <h1>Contact</h1>
-    </>
-  );
+  permanentRedirect("/#contact");
 }

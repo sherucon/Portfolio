@@ -25,10 +25,18 @@ export default function About({ stacked = false }: { stacked?: boolean }) {
         {/* Left card — grows freely with text, never affects right grid rows */}
         <div className="bg-[#f5f5f9] p-5 rounded-3xl text-[#5F5F63]">
           <Heading className="text-3xl graphik-medium text-black">
-            What I&apos;m about.
+            {stacked ? "What I'm about." : "About Shreyansh Singh"}
           </Heading>
           <br />
           <hr className="border-t border-[#e8e8ea]" />
+          <br />
+
+          <p className="text-lg">
+            I&apos;m a product engineer from Faridabad, India. I like taking an
+            idea from a rough sketch to software people actually use, working
+            across product, design, and engineering.
+          </p>
+
           <br />
 
           <p className="text-lg">

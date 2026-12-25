@@ -1,5 +1,7 @@
 import "./globals.css";
 import Navbar from "./components/navbar";
+import SiteFooter from "./components/site-footer";
+import { SITE_URL } from "./site";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
@@ -13,22 +15,22 @@ const cactus = Cactus_Classical_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "Shreyansh Singh",
+  metadataBase: new URL(SITE_URL),
+  title: "Shreyansh Singh - Product Engineer",
   description:
-    "Portfolio of Shreyansh Singh, a software engineer and designer crafting delightful digital experiences.",
+    "Shreyansh Singh is a product engineer in India building AI and web products from idea to launch. Explore the portfolio, selected work, and project notes.",
   keywords: [
     "Shreyansh Singh",
-    "Software Engineer",
-    "Designer",
+    "Sherucon",
+    "Product Engineer",
+    "Product Engineer Portfolio",
+    "AI Product Engineer",
+    "Product Engineering",
     "Portfolio",
-    "Web Developer",
   ],
-  openGraph: {
-    title: "Shreyansh Singh",
-    description:
-      "Portfolio of Shreyansh Singh, a software engineer and designer.",
-    type: "website",
-  },
+  applicationName: "Shreyansh Singh",
+  authors: [{ name: "Shreyansh Singh", url: SITE_URL }],
+  creator: "Shreyansh Singh",
   verification: {
     google: "s-kj96OSaf-EJMhs8h-9gkfNVek6xQMXphSptcryuF0",
   },
@@ -44,6 +46,7 @@ export default function RootLayout({
       <body>
         <Navbar />
         {children}
+        <SiteFooter />
         <Analytics />
         <SpeedInsights />
       </body>

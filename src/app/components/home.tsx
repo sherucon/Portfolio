@@ -27,7 +27,7 @@ export default function Page() {
               Singh
             </h1>
             <p className="mt-5 text-[22px] font-medium leading-[29px] text-[#5f5f63]">
-              Product engineer
+              Product engineer in India
             </p>
 
             <div className="mt-auto pt-10">
@@ -68,7 +68,9 @@ export default function Page() {
             </div>
           </section>
 
-          <ContactChat />
+          <div id="contact" className="scroll-mt-10 md:scroll-mt-[120px]">
+            <ContactChat />
+          </div>
         </div>
       </div>
     </div>
