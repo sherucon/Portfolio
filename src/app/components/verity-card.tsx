@@ -29,7 +29,7 @@ const SVGComponent = ({ className, ...props }: SVGProps<SVGSVGElement>) => {
             fill="#5F5F63"
           />
           <a
-            href="https://github.com/sherucon/verity"
+            href="https://verity.sherucon.me"
             target="_blank"
             rel="noreferrer"
             aria-label="Open Verity"
